@@ -1,0 +1,1413 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VulcaCalc Pro - Diseño de Empalmes y Platos</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='8' y='10' width='48' height='8' rx='2' fill='%23f59e0b'/%3E%3Crect x='14' y='18' width='6' height='28' fill='%2394a3b8'/%3E%3Crect x='44' y='18' width='6' height='28' fill='%2394a3b8'/%3E%3Crect x='12' y='24' width='40' height='6' rx='1' fill='%23ef4444'/%3E%3Crect x='6' y='30' width='52' height='4' fill='%231e293b'/%3E%3Crect x='12' y='34' width='40' height='6' rx='1' fill='%23ef4444'/%3E%3Crect x='8' y='46' width='48' height='8' rx='2' fill='%23f59e0b'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg-dark: #0f172a;
+      --bg-card: #1e293b;
+      --bg-input: #0f172a;
+      --border: #334155;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --primary: #f59e0b;
+      --primary-hover: #d97706;
+      --accent: #38bdf8;
+      --danger: #ef4444;
+      --success: #10b981;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topbar {
+      background: #020617;
+      border-bottom: 1px solid var(--border);
+      padding: 0.75rem 1.25rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.8rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .brand h1 {
+      font-size: 1.2rem;
+      color: var(--primary);
+      letter-spacing: 0.5px;
+    }
+
+    .brand span {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      display: block;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 390px 1fr;
+      gap: 1rem;
+      padding: 0.85rem;
+      flex: 1;
+    }
+
+    @media (max-width: 1024px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+      .sidebar {
+        max-height: none !important;
+        overflow-y: visible !important;
+      }
+    }
+
+    .sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+      max-height: calc(100vh - 85px);
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.9rem;
+    }
+
+    .card h2 {
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--accent);
+      margin-bottom: 0.7rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.35rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .sub-title {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin: 0.45rem 0 0.3rem;
+      font-weight: 600;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.55rem;
+      margin-bottom: 0.45rem;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 0.45rem;
+      margin-bottom: 0.45rem;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.73rem;
+      color: var(--text-muted);
+      margin-bottom: 0.2rem;
+    }
+
+    .field input,
+    .field select {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 0.45rem 0.5rem;
+      border-radius: 6px;
+      font-size: 0.9rem;
+    }
+
+    .field input:focus,
+    .field select:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    .formula-box {
+      background: rgba(15, 23, 42, 0.85);
+      border-left: 4px solid var(--primary);
+      padding: 0.6rem;
+      border-radius: 6px;
+      margin-top: 0.45rem;
+    }
+
+    .formula-math {
+      font-family: 'Courier New', monospace;
+      font-size: 0.86rem;
+      color: #fde68a;
+      margin-bottom: 0.3rem;
+    }
+
+    .formula-details {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      flex-wrap: wrap;
+      gap: 0.3rem;
+    }
+
+    .formula-details strong {
+      color: var(--text-main);
+    }
+
+    .btn {
+      padding: 0.5rem 0.8rem;
+      border: none;
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    .btn-primary { background: var(--primary); color: #000; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-secondary { background: #334155; color: #fff; }
+    .btn-secondary:hover { background: #475569; }
+    .btn-success { background: var(--success); color: #022c22; }
+    .btn-outline { background: transparent; border: 1px solid var(--accent); color: var(--accent); }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-sm { padding: 0.35rem 0.6rem; font-size: 0.76rem; }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.5rem;
+      margin-top: 0.4rem;
+    }
+
+    .saved-list {
+      margin-top: 0.65rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+      max-height: 175px;
+      overflow-y: auto;
+    }
+
+    .saved-item {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      padding: 0.45rem 0.6rem;
+      border-radius: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+      gap: 0.35rem;
+    }
+
+    .saved-item small {
+      display: block;
+      color: #94a3b8;
+      font-size: 0.7rem;
+    }
+
+    .saved-item-actions {
+      display: flex;
+      gap: 0.3rem;
+      flex-shrink: 0;
+    }
+
+    .rec-box {
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid #334155;
+      border-radius: 6px;
+      padding: 0.55rem;
+      margin-top: 0.5rem;
+      font-size: 0.78rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+
+    .rec-item {
+      border-bottom: 1px dashed #334155;
+      padding-bottom: 0.35rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .rec-item:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .beam-results {
+      background: rgba(15, 23, 42, 0.85);
+      padding: 0.6rem;
+      border-radius: 6px;
+      margin-top: 0.45rem;
+      font-size: 0.8rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .res-item {
+      display: flex;
+      justify-content: space-between;
+      gap: 0.4rem;
+    }
+
+    .beam-tip {
+      background: rgba(56, 189, 248, 0.14);
+      border-left: 3px solid var(--accent);
+      padding: 0.45rem 0.55rem;
+      border-radius: 4px;
+      font-size: 0.76rem;
+      color: #bae6fd;
+      margin-top: 0.25rem;
+    }
+
+    .warning-text {
+      color: #f87171;
+      font-size: 0.76rem;
+      margin-top: 0.25rem;
+      font-weight: 600;
+    }
+
+    .workspace {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      min-height: 460px;
+      position: relative;
+    }
+
+    .workspace.fullscreen-active {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      border-radius: 0;
+      width: 100vw;
+      height: 100vh;
+    }
+
+    .workspace-toolbar {
+      padding: 0.6rem 0.85rem;
+      background: #020617;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .badge {
+      background: #1e293b;
+      border: 1px solid #334155;
+      padding: 0.25rem 0.5rem;
+      border-radius: 4px;
+      font-size: 0.72rem;
+      color: var(--accent);
+      margin-right: 0.3rem;
+      display: inline-block;
+      margin-bottom: 0.2rem;
+    }
+
+    .toolbar-controls {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+    }
+
+    .checkbox-label {
+      font-size: 0.8rem;
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+      cursor: pointer;
+    }
+
+    .canvas-wrapper {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: #0b1120;
+      overflow: hidden;
+      padding: 0.4rem;
+      position: relative;
+    }
+
+    canvas {
+      background: #111827;
+      border: 1px solid #334155;
+      border-radius: 6px;
+      cursor: grab;
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+    }
+
+    canvas:active {
+      cursor: grabbing;
+    }
+
+    .workspace-footer {
+      padding: 0.5rem 0.85rem;
+      background: #020617;
+      border-top: 1px solid var(--border);
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+    }
+
+    .author-note {
+      text-align: right;
+      padding: 0.25rem 1rem 0.5rem;
+      font-size: 0.65rem;
+      color: #64748b;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 64 64" width="42" height="42">
+        <rect x="6" y="8" width="52" height="8" rx="2" fill="#f59e0b" />
+        <rect x="14" y="16" width="6" height="32" fill="#94a3b8" />
+        <rect x="44" y="16" width="6" height="32" fill="#94a3b8" />
+        <rect x="10" y="21" width="44" height="7" rx="1.5" fill="#ef4444" />
+        <rect x="2" y="29" width="60" height="6" rx="1" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5"/>
+        <rect x="10" y="36" width="44" height="7" rx="1.5" fill="#ef4444" />
+        <rect x="6" y="48" width="52" height="8" rx="2" fill="#f59e0b" />
+      </svg>
+      <div>
+        <h1>VulcaCalc Pro</h1>
+        <span>Cálculo de Platos, Distribución y Vigas de Empalme</span>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button id="btnAutoDistribute" class="btn btn-primary">Auto-Distribuir en Faja</button>
+      <button id="btnClearCanvas" class="btn btn-secondary">Limpiar Faja</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <aside class="sidebar">
+      <!-- 1. DATOS DE FAJA Y FÓRMULA -->
+      <section class="card">
+        <h2>1. Datos de Faja y Fórmula</h2>
+        <div class="grid-2">
+          <div class="field">
+            <label>Tipo de Faja</label>
+            <select id="beltType">
+              <option value="lona">Lona (EP / NN)</option>
+              <option value="cable">Cable de Acero (ST)</option>
+              <option value="custom">Personalizado</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Ancho de Faja (")</label>
+            <input type="number" id="beltWidth" value="72" step="1" min="12" />
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label>Ángulo de Corte (°)</label>
+            <input type="number" id="spliceAngle" value="22" step="1" min="0" max="45" />
+          </div>
+          <div class="field">
+            <label>Largo Empalme (")</label>
+            <input type="number" id="spliceLength" value="48" step="1" min="6" />
+          </div>
+        </div>
+
+        <div class="sub-title">Mordida Mínima de Platos (")</div>
+        <div class="grid-3">
+          <div class="field">
+            <label>Borde Sup.</label>
+            <input type="number" id="biteTop" value="4" step="0.5" />
+          </div>
+          <div class="field">
+            <label>Borde Inf.</label>
+            <input type="number" id="biteBottom" value="4" step="0.5" />
+          </div>
+          <div class="field">
+            <label>Costados</label>
+            <input type="number" id="biteSide" value="4" step="0.5" />
+          </div>
+        </div>
+
+        <div class="formula-box">
+          <div class="formula-math" id="formulaDisplay">
+            (72" + 4" + 4") / cos(22°) = <strong>86.3"</strong>
+          </div>
+          <div class="formula-details">
+            <span>Largo mín. plato: <strong id="reqPlateLength">86.3"</strong></span>
+            <span>Ancho mín. cobertura: <strong id="reqTotalWidth">56.0"</strong></span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. MIS PLATOS GUARDADOS (BASE ORIGINAL) -->
+      <section class="card">
+        <h2>2. Mis Platos (Guardar / Agregar)</h2>
+        <div class="grid-3">
+          <div class="field">
+            <label>Ancho / A (")</label>
+            <input type="number" id="newPlateW" value="24" step="1" min="4" />
+          </div>
+          <div class="field">
+            <label>Largo / B (")</label>
+            <input type="number" id="newPlateL" value="86" step="1" min="10" />
+          </div>
+          <div class="field">
+            <label>Cant. Disp.</label>
+            <input type="number" id="newPlateQty" value="4" step="1" min="1" />
+          </div>
+        </div>
+        <div class="btn-row">
+          <button id="btnSavePlate" class="btn btn-success">+ Guardar Plato</button>
+          <button id="btnAddSingle" class="btn btn-outline">+ Poner 1 en Faja</button>
+        </div>
+
+        <div id="savedPlatesList" class="saved-list"></div>
+      </section>
+
+      <!-- 3. MI ALMACÉN (CATÁLOGO ALMEX + CUADERNO Y RECOMENDACIONES) -->
+      <section class="card">
+        <h2>
+          <span>3. Mi Almacén (Catálogo A × B)</span>
+          <button id="btnFindFit" class="btn btn-sm btn-primary">Recomendar</button>
+        </h2>
+        <div style="font-size:0.74rem; color:#94a3b8;">
+          Platos del catálogo Almex SVP y de tu cuaderno. Saca los que cumplan mordida mínima o mayor:
+        </div>
+        <div id="warehouseRecommendations" class="rec-box"></div>
+        <div id="warehouseList" class="saved-list"></div>
+      </section>
+
+      <!-- 4. CÁLCULO DE VIGAS Y PERNOS -->
+      <section class="card">
+        <h2>4. Cálculo de Vigas y Pernos</h2>
+        <div class="grid-2">
+          <div class="field">
+            <label>Ancho de Viga (")</label>
+            <input type="number" id="beamWidth" value="4" step="0.5" min="1" />
+          </div>
+          <div class="field">
+            <label>Largo de Viga (")</label>
+            <input type="number" id="beamLength" value="96" step="1" min="12" />
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label>Sep. Esquina (")</label>
+            <input type="number" id="beamCornerGap" value="1" step="0.25" min="0" />
+          </div>
+          <div class="field">
+            <label>Sep. entre Vigas (")</label>
+            <input type="number" id="beamSpacing" value="2" step="0.5" min="0" />
+          </div>
+        </div>
+
+        <div class="beam-results">
+          <div class="res-item">
+            <span>Longitud total de platos armados:</span>
+            <strong id="totalPlatenSpan">0"</strong>
+          </div>
+          <div class="res-item">
+            <span>Cantidad de Vigas (Par Sup/Inf):</span>
+            <strong id="beamCountResult">0 juegos (0 vigas)</strong>
+          </div>
+          <div class="res-item">
+            <span>Espacio libre para pernos por lado:</span>
+            <strong id="boltClearanceResult">-</strong>
+          </div>
+          <div id="beamRecText" class="beam-tip"></div>
+          <div id="beamWarning" class="warning-text"></div>
+        </div>
+      </section>
+    </aside>
+
+    <!-- ÁREA CENTRAL: LIENZO INTERACTIVO -->
+    <section class="workspace" id="workspaceBox">
+      <div class="workspace-toolbar">
+        <div class="toolbar-controls">
+          <span class="badge">Arrastra platos</span>
+          <span class="badge">Doble toque o botón para girar</span>
+          <button id="btnZoomOut" class="btn btn-sm btn-secondary">-</button>
+          <span id="zoomLabel" style="font-size:0.76rem; color:#38bdf8;">100%</span>
+          <button id="btnZoomIn" class="btn btn-sm btn-secondary">+</button>
+          <button id="btnResetZoom" class="btn btn-sm btn-secondary">100%</button>
+          <button id="btnFullscreen" class="btn btn-sm btn-primary">Pantalla Completa</button>
+        </div>
+        <div class="toolbar-controls">
+          <label class="checkbox-label">
+            <input type="checkbox" id="showBeamsToggle" checked /> Mostrar Vigas
+          </label>
+          <button id="btnRotateSelected" class="btn btn-sm">Girar Seleccionado (90°)</button>
+          <button id="btnDeleteSelected" class="btn btn-sm btn-danger">Quitar</button>
+        </div>
+      </div>
+
+      <div class="canvas-wrapper" id="canvasWrapper">
+        <canvas id="vulcaCanvas" width="950" height="600"></canvas>
+      </div>
+
+      <div class="workspace-footer">
+        <div id="selectionStatus">Toca un plato para moverlo o girarlo.</div>
+        <div>Escala base: <strong>1 cuadrito = 2"</strong></div>
+      </div>
+    </section>
+  </main>
+
+  <div class="author-note">Josue Vilca Huarca</div>
+
+  <script>
+    const BASE_PX_PER_INCH = 4;
+    const canvas = document.getElementById('vulcaCanvas');
+    const ctx = canvas.getContext('2d');
+
+    // Almacén con medidas A x B del PDF Almex SVP y del cuaderno
+    const WAREHOUSE_PLATES = [
+      { id: 'c1', a: 23, b: 90, label: 'Cuaderno CV 1003' },
+      { id: 'c2', a: 45, b: 74, label: 'Cuaderno CV 1003' },
+      { id: 'c3', a: 30, b: 97, label: 'Cuaderno CV 1003' },
+      { id: 'c4', a: 28, b: 97, label: 'Cuaderno / SVP 2897' },
+      { id: 's1', a: 19, b: 30, label: 'SVP 1930' },
+      { id: 's2', a: 19, b: 37, label: 'SVP 1937' },
+      { id: 's3', a: 19, b: 43, label: 'SVP 1943' },
+      { id: 's4', a: 26, b: 43, label: 'SVP 2643' },
+      { id: 's5', a: 28, b: 43, label: 'SVP 2843' },
+      { id: 's6', a: 33, b: 43, label: 'SVP 3343' },
+      { id: 's7', a: 37, b: 43, label: 'SVP 3743' },
+      { id: 's8', a: 19, b: 50, label: 'SVP 1950' },
+      { id: 's9', a: 28, b: 50, label: 'SVP 2850' },
+      { id: 's10', a: 33, b: 50, label: 'SVP 3350' },
+      { id: 's11', a: 42, b: 50, label: 'SVP 4250' },
+      { id: 's12', a: 19, b: 56, label: 'SVP 1956' },
+      { id: 's13', a: 28, b: 56, label: 'SVP 2856' },
+      { id: 's14', a: 37, b: 56, label: 'SVP 3756' },
+      { id: 's15', a: 42, b: 56, label: 'SVP 4256' },
+      { id: 's16', a: 26, b: 58, label: 'SVP 2658' },
+      { id: 's17', a: 33, b: 58, label: 'SVP 3358' },
+      { id: 's18', a: 37, b: 58, label: 'SVP 3758' },
+      { id: 's19', a: 45, b: 58, label: 'SVP 4558' },
+      { id: 's20', a: 28, b: 62, label: 'SVP 2862' },
+      { id: 's21', a: 33, b: 65, label: 'SVP 3365' },
+      { id: 's22', a: 36, b: 65, label: 'SVP 3665' },
+      { id: 's23', a: 40, b: 68, label: 'SVP 4068' },
+      { id: 's24', a: 19, b: 69, label: 'SVP 1969' },
+      { id: 's25', a: 24, b: 69, label: 'SVP 2469' },
+      { id: 's26', a: 28, b: 71, label: 'SVP 2871' },
+      { id: 's27', a: 33, b: 71, label: 'SVP 3371' },
+      { id: 's28', a: 36, b: 71, label: 'SVP 3671' },
+      { id: 's29', a: 44, b: 71, label: 'SVP 4471' },
+      { id: 's30', a: 42, b: 73, label: 'SVP 4273' },
+      { id: 's31', a: 19, b: 84, label: 'SVP 1984' },
+      { id: 's32', a: 28, b: 86, label: 'SVP 2886' },
+      { id: 's33', a: 33, b: 86, label: 'SVP 3386' },
+      { id: 's34', a: 37, b: 86, label: 'SVP 3786' }
+    ];
+
+    let state = {
+      beltType: 'lona',
+      beltWidth: 72,
+      spliceAngle: 22,
+      spliceLength: 48,
+      biteTop: 4,
+      biteBottom: 4,
+      biteSide: 4,
+      beamWidth: 4,
+      beamLength: 96,
+      beamCornerGap: 1,
+      beamSpacing: 2,
+      showBeams: true,
+      zoom: 1,
+      placedPlates: [],
+      selectedPlateId: null,
+      savedInventory: JSON.parse(localStorage.getItem('vulca_plates_inv')) || [
+        { id: 1, w: 24, l: 86, qty: 4 },
+        { id: 2, w: 30, l: 84, qty: 3 },
+        { id: 3, w: 42, l: 48, qty: 4 }
+      ]
+    };
+
+    let isDragging = false;
+    let dragOffsetX = 0;
+    let dragOffsetY = 0;
+    let pinchStartDist = null;
+    let pinchStartZoom = 1;
+
+    function init() {
+      syncCanvasSize();
+      window.addEventListener('resize', () => {
+        syncCanvasSize();
+        draw();
+      });
+      bindEvents();
+      renderSavedInventory();
+      renderWarehouse();
+      recalculateFormula();
+      recommendFromWarehouse();
+      autoDistributePlates();
+    }
+
+    function syncCanvasSize() {
+      const wrap = document.getElementById('canvasWrapper');
+      if (wrap.clientWidth > 200 && wrap.clientHeight > 200) {
+        canvas.width = wrap.clientWidth - 8;
+        canvas.height = wrap.clientHeight - 8;
+      }
+    }
+
+    function bindEvents() {
+      // Al elegir Cable, cambia mordida de costados a 6" por defecto como pediste
+      document.getElementById('beltType').addEventListener('change', (e) => {
+        state.beltType = e.target.value;
+        if (state.beltType === 'lona') {
+          document.getElementById('biteTop').value = 4;
+          document.getElementById('biteBottom').value = 4;
+          document.getElementById('biteSide').value = 4;
+        } else if (state.beltType === 'cable') {
+          document.getElementById('biteTop').value = 4;
+          document.getElementById('biteBottom').value = 4;
+          document.getElementById('biteSide').value = 6;
+        }
+        syncInputsAndDraw();
+        recommendFromWarehouse();
+      });
+
+      const inputIds = [
+        'beltWidth', 'spliceAngle', 'spliceLength',
+        'biteTop', 'biteBottom', 'biteSide',
+        'beamWidth', 'beamLength', 'beamCornerGap', 'beamSpacing'
+      ];
+      inputIds.forEach(id => {
+        document.getElementById(id).addEventListener('input', () => {
+          syncInputsAndDraw();
+          if (['beltWidth', 'spliceAngle', 'spliceLength', 'biteTop', 'biteBottom', 'biteSide'].includes(id)) {
+            recommendFromWarehouse();
+          }
+        });
+      });
+
+      document.getElementById('showBeamsToggle').addEventListener('change', (e) => {
+        state.showBeams = e.target.checked;
+        draw();
+      });
+
+      document.getElementById('btnSavePlate').addEventListener('click', savePlateToInventory);
+      document.getElementById('btnAddSingle').addEventListener('click', () => {
+        const w = parseFloat(document.getElementById('newPlateW').value) || 24;
+        const l = parseFloat(document.getElementById('newPlateL').value) || 86;
+        addPlateToCanvas(w, l, 400, 120);
+      });
+
+      document.getElementById('btnFindFit').addEventListener('click', recommendFromWarehouse);
+      document.getElementById('btnAutoDistribute').addEventListener('click', autoDistributePlates);
+      document.getElementById('btnClearCanvas').addEventListener('click', () => {
+        state.placedPlates = [];
+        state.selectedPlateId = null;
+        updateBeamsCalculation();
+        draw();
+      });
+
+      document.getElementById('btnRotateSelected').addEventListener('click', rotateSelectedPlate);
+      document.getElementById('btnDeleteSelected').addEventListener('click', deleteSelectedPlate);
+
+      // Zoom y Pantalla Completa
+      document.getElementById('btnZoomIn').addEventListener('click', () => setZoom(state.zoom * 1.15));
+      document.getElementById('btnZoomOut').addEventListener('click', () => setZoom(state.zoom / 1.15));
+      document.getElementById('btnResetZoom').addEventListener('click', () => setZoom(1));
+      document.getElementById('btnFullscreen').addEventListener('click', toggleFullscreen);
+
+      canvas.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        setZoom(state.zoom * (e.deltaY < 0 ? 1.12 : 0.88));
+      }, { passive: false });
+
+      canvas.addEventListener('mousedown', onPointerDown);
+      canvas.addEventListener('mousemove', onPointerMove);
+      window.addEventListener('mouseup', onPointerUp);
+      canvas.addEventListener('dblclick', rotateSelectedPlate);
+
+      canvas.addEventListener('touchstart', (e) => {
+        if (e.touches.length === 2) {
+          e.preventDefault();
+          isDragging = false;
+          pinchStartDist = Math.hypot(
+            e.touches[0].clientX - e.touches[1].clientX,
+            e.touches[0].clientY - e.touches[1].clientY
+          );
+          pinchStartZoom = state.zoom;
+        } else if (e.touches.length === 1) {
+          e.preventDefault();
+          onPointerDown(e.touches[0]);
+        }
+      }, { passive: false });
+
+      canvas.addEventListener('touchmove', (e) => {
+        if (e.touches.length === 2 && pinchStartDist) {
+          e.preventDefault();
+          const dist = Math.hypot(
+            e.touches[0].clientX - e.touches[1].clientX,
+            e.touches[0].clientY - e.touches[1].clientY
+          );
+          setZoom(pinchStartZoom * (dist / pinchStartDist));
+        } else if (e.touches.length === 1) {
+          e.preventDefault();
+          onPointerMove(e.touches[0]);
+        }
+      }, { passive: false });
+
+      window.addEventListener('touchend', () => {
+        isDragging = false;
+        pinchStartDist = null;
+      });
+    }
+
+    function setZoom(z) {
+      state.zoom = Math.max(0.5, Math.min(2.5, z));
+      document.getElementById('zoomLabel').textContent = `${Math.round(state.zoom * 100)}%`;
+      draw();
+    }
+
+    function toggleFullscreen() {
+      const box = document.getElementById('workspaceBox');
+      const btn = document.getElementById('btnFullscreen');
+      box.classList.toggle('fullscreen-active');
+      btn.textContent = box.classList.contains('fullscreen-active') ? 'Salir Completa' : 'Pantalla Completa';
+      syncCanvasSize();
+      draw();
+    }
+
+    function syncInputsAndDraw() {
+      state.beltWidth = parseFloat(document.getElementById('beltWidth').value) || 72;
+      state.spliceAngle = parseFloat(document.getElementById('spliceAngle').value) || 0;
+      state.spliceLength = parseFloat(document.getElementById('spliceLength').value) || 48;
+      state.biteTop = parseFloat(document.getElementById('biteTop').value) || 0;
+      state.biteBottom = parseFloat(document.getElementById('biteBottom').value) || 0;
+      state.biteSide = parseFloat(document.getElementById('biteSide').value) || 0;
+
+      state.beamWidth = parseFloat(document.getElementById('beamWidth').value) || 4;
+      state.beamLength = parseFloat(document.getElementById('beamLength').value) || 96;
+      state.beamCornerGap = parseFloat(document.getElementById('beamCornerGap').value) || 1;
+      state.beamSpacing = parseFloat(document.getElementById('beamSpacing').value) || 2;
+
+      recalculateFormula();
+      updateBeamsCalculation();
+      draw();
+    }
+
+    function recalculateFormula() {
+      const rad = (state.spliceAngle * Math.PI) / 180;
+      const cosVal = Math.cos(rad);
+      const numerator = state.beltWidth + state.biteTop + state.biteBottom;
+      const reqPlateLen = numerator / cosVal;
+      const reqSpliceSpan = state.spliceLength + state.biteSide * 2;
+
+      document.getElementById('formulaDisplay').innerHTML =
+        `(${state.beltWidth}" + ${state.biteTop}" + ${state.biteBottom}") / cos(${state.spliceAngle}°) [${cosVal.toFixed(2)}] = <strong>${reqPlateLen.toFixed(1)}"</strong>`;
+
+      document.getElementById('reqPlateLength').textContent = `${reqPlateLen.toFixed(1)}"`;
+      document.getElementById('reqTotalWidth').textContent = `${reqSpliceSpan.toFixed(1)}"`;
+
+      return { reqPlateLen, reqSpliceSpan };
+    }
+
+    // --- ALMACÉN Y RECOMENDACIONES DE PLATOS ---
+    function renderWarehouse() {
+      const list = document.getElementById('warehouseList');
+      list.innerHTML = '';
+      WAREHOUSE_PLATES.forEach(p => {
+        const row = document.createElement('div');
+        row.className = 'saved-item';
+        row.innerHTML = `
+          <div>
+            <strong>A: ${p.a}" × B: ${p.b}"</strong>
+            <small>${p.label}</small>
+          </div>
+          <div class="saved-item-actions">
+            <button class="btn btn-sm btn-primary" onclick="takeFromWarehouse(${p.a}, ${p.b})">A Faja</button>
+          </div>
+        `;
+        list.appendChild(row);
+      });
+    }
+
+    window.takeFromWarehouse = function(a, b) {
+      document.getElementById('newPlateW').value = a;
+      document.getElementById('newPlateL').value = b;
+      const pxPerIn = BASE_PX_PER_INCH * state.zoom;
+      addPlateToCanvas(a, b, canvas.width / 2 - (a * pxPerIn) / 2, canvas.height / 2 - (b * pxPerIn) / 2, false);
+    };
+
+    function recommendFromWarehouse() {
+      const { reqPlateLen, reqSpliceSpan } = recalculateFormula();
+      const box = document.getElementById('warehouseRecommendations');
+      box.innerHTML = '';
+
+      const suggestions = [];
+
+      // 1. Platos del almacén cuya dimensión B (o A si se gira) cubre >= reqPlateLen
+      WAREHOUSE_PLATES.forEach(p => {
+        if (p.b >= reqPlateLen) {
+          const cant = Math.ceil(reqSpliceSpan / p.a);
+          suggestions.push({
+            text: `Vertical (${cant}× ${p.a}"×${p.b}") [${p.label}] — Mordida ok`,
+            applyFn: () => placeRecommendedGrid(p.a, p.b, cant, false)
+          });
+        } else if (p.a >= reqPlateLen) {
+          const cant = Math.ceil(reqSpliceSpan / p.b);
+          suggestions.push({
+            text: `Girado (${cant}× ${p.a}"×${p.b}") [${p.label}] — Mordida ok`,
+            applyFn: () => placeRecommendedGrid(p.a, p.b, cant, true)
+          });
+        }
+      });
+
+      // 2. Combinación mixta tipo rompecabezas (ej. plato largo + bloque lateral)
+      const longPlate = WAREHOUSE_PLATES.find(p => p.b >= reqPlateLen && p.a <= reqSpliceSpan * 0.7);
+      const sidePlate = WAREHOUSE_PLATES.find(p => p.a >= reqPlateLen * 0.75 && p.b >= 35);
+      if (longPlate && sidePlate) {
+        suggestions.push({
+          text: `Mixta Rompecabezas: 1×(${longPlate.a}"×${longPlate.b}") + 2×(${sidePlate.a}"×${sidePlate.b}")`,
+          applyFn: () => {
+            state.placedPlates = [];
+            const pxIn = BASE_PX_PER_INCH * state.zoom;
+            const startX = canvas.width / 2 - 140;
+            const startY = canvas.height / 2 - (longPlate.b * pxIn) / 2;
+            addPlateToCanvas(longPlate.a, longPlate.b, startX, startY, false);
+            const blockX = startX + longPlate.a * pxIn;
+            addPlateToCanvas(sidePlate.a, sidePlate.b, blockX, startY, true);
+            addPlateToCanvas(sidePlate.a, sidePlate.b, blockX, startY + sidePlate.b * pxIn, true);
+          }
+        });
+      }
+
+      if (suggestions.length === 0) {
+        box.innerHTML = `<div class="warning-text">Con ${reqPlateLen.toFixed(1)}" de largo mínimo, revisa ángulos o sube el largo del plato.</div>`;
+        return;
+      }
+
+      window._recActions = suggestions.slice(0, 4).map(s => s.applyFn);
+      suggestions.slice(0, 4).forEach((s, idx) => {
+        const div = document.createElement('div');
+        div.className = 'rec-item';
+        div.innerHTML = `
+          <span>${s.text}</span>
+          <button class="btn btn-sm btn-success" onclick="window._recActions[${idx}]()">Usar</button>
+        `;
+        box.appendChild(div);
+      });
+    }
+
+    function placeRecommendedGrid(a, b, count, rotated) {
+      state.placedPlates = [];
+      const pxIn = BASE_PX_PER_INCH * state.zoom;
+      const effW = rotated ? b : a;
+      const effH = rotated ? a : b;
+      const totalWpx = count * effW * pxIn;
+      const startX = canvas.width / 2 - totalWpx / 2;
+      const startY = canvas.height / 2 - (effH * pxIn) / 2;
+
+      for (let i = 0; i < count; i++) {
+        state.placedPlates.push({
+          id: Date.now() + i,
+          w: a,
+          l: b,
+          x: startX + i * effW * pxIn,
+          y: startY,
+          rotated
+        });
+      }
+      state.selectedPlateId = state.placedPlates[0]?.id || null;
+      updateSelectionUI();
+      updateBeamsCalculation();
+      draw();
+    }
+
+    // --- INVENTARIO DEL USUARIO (BASE ORIGINAL) ---
+    function savePlateToInventory() {
+      const w = parseFloat(document.getElementById('newPlateW').value);
+      const l = parseFloat(document.getElementById('newPlateL').value);
+      const qty = parseInt(document.getElementById('newPlateQty').value);
+
+      if (!w || !l || !qty) return;
+
+      state.savedInventory.push({
+        id: Date.now(),
+        w,
+        l,
+        qty
+      });
+      localStorage.setItem('vulca_plates_inv', JSON.stringify(state.savedInventory));
+      renderSavedInventory();
+    }
+
+    function deleteSavedPlate(id) {
+      state.savedInventory = state.savedInventory.filter(p => p.id !== id);
+      localStorage.setItem('vulca_plates_inv', JSON.stringify(state.savedInventory));
+      renderSavedInventory();
+    }
+
+    function renderSavedInventory() {
+      const container = document.getElementById('savedPlatesList');
+      container.innerHTML = '';
+
+      state.savedInventory.forEach(item => {
+        const div = document.createElement('div');
+        div.className = 'saved-item';
+        div.innerHTML = `
+          <div>
+            <strong>${item.w}" x ${item.l}"</strong> <span style="color:#94a3b8">(Disp: ${item.qty})</span>
+          </div>
+          <div class="saved-item-actions">
+            <button class="btn btn-sm btn-primary" onclick="useSavedPlate(${item.w}, ${item.l})">Usar</button>
+            <button class="btn btn-sm btn-danger" onclick="deleteSavedPlate(${item.id})">X</button>
+          </div>
+        `;
+        container.appendChild(div);
+      });
+    }
+
+    window.useSavedPlate = function(w, l) {
+      addPlateToCanvas(w, l, 380, 120);
+    };
+    window.deleteSavedPlate = deleteSavedPlate;
+
+    // --- PLATOS EN LIENZO (BASE ORIGINAL) ---
+    function addPlateToCanvas(w, l, x, y, rotated = false) {
+      const id = Date.now() + Math.random();
+      state.placedPlates.push({ id, w, l, x, y, rotated });
+      state.selectedPlateId = id;
+      updateSelectionUI();
+      updateBeamsCalculation();
+      draw();
+    }
+
+    function autoDistributePlates() {
+      const { reqPlateLen, reqSpliceSpan } = recalculateFormula();
+      const plateW = parseFloat(document.getElementById('newPlateW').value) || 24;
+      const plateL = parseFloat(document.getElementById('newPlateL').value) || Math.ceil(reqPlateLen);
+      const pxIn = BASE_PX_PER_INCH * state.zoom;
+
+      state.placedPlates = [];
+
+      const beltCenterY = canvas.height / 2;
+      const beltStartX = 240;
+      const isVerticalBest = plateL >= reqPlateLen * 0.9;
+
+      if (isVerticalBest) {
+        const count = Math.ceil(reqSpliceSpan / plateW);
+        const totalW = count * plateW;
+        const startX = beltStartX + (state.spliceLength * pxIn) / 2 - (totalW * pxIn) / 2;
+
+        for (let i = 0; i < count; i++) {
+          state.placedPlates.push({
+            id: Date.now() + i,
+            w: plateW,
+            l: plateL,
+            x: startX + i * (plateW * pxIn),
+            y: beltCenterY - (plateL * pxIn) / 2,
+            rotated: false
+          });
+        }
+      } else {
+        const cols = Math.ceil(reqSpliceSpan / plateL);
+        const rows = Math.ceil(reqPlateLen / plateW);
+        const startX = beltStartX - (state.biteSide * pxIn);
+        const startY = beltCenterY - ((rows * plateW) * pxIn) / 2;
+
+        let idx = 0;
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            state.placedPlates.push({
+              id: Date.now() + idx++,
+              w: plateW,
+              l: plateL,
+              x: startX + c * (plateL * pxIn),
+              y: startY + r * (plateW * pxIn),
+              rotated: true
+            });
+          }
+        }
+      }
+
+      state.selectedPlateId = state.placedPlates[0]?.id || null;
+      updateSelectionUI();
+      updateBeamsCalculation();
+      draw();
+    }
+
+    function rotateSelectedPlate() {
+      const plate = state.placedPlates.find(p => p.id === state.selectedPlateId);
+      if (!plate) return;
+
+      const dims = getPlatePixelDims(plate);
+      const cx = plate.x + dims.pw / 2;
+      const cy = plate.y + dims.ph / 2;
+
+      plate.rotated = !plate.rotated;
+
+      const newDims = getPlatePixelDims(plate);
+      plate.x = cx - newDims.pw / 2;
+      plate.y = cy - newDims.ph / 2;
+
+      updateSelectionUI();
+      updateBeamsCalculation();
+      draw();
+    }
+
+    function deleteSelectedPlate() {
+      if (!state.selectedPlateId) return;
+      state.placedPlates = state.placedPlates.filter(p => p.id !== state.selectedPlateId);
+      state.selectedPlateId = null;
+      updateSelectionUI();
+      updateBeamsCalculation();
+      draw();
+    }
+
+    function getPlatePixelDims(plate) {
+      const pxIn = BASE_PX_PER_INCH * state.zoom;
+      const effectiveW = plate.rotated ? plate.l : plate.w;
+      const effectiveH = plate.rotated ? plate.w : plate.l;
+      return {
+        pw: effectiveW * pxIn,
+        ph: effectiveH * pxIn,
+        inchW: effectiveW,
+        inchH: effectiveH
+      };
+    }
+
+    function updateSelectionUI() {
+      const el = document.getElementById('selectionStatus');
+      const plate = state.placedPlates.find(p => p.id === state.selectedPlateId);
+      if (!plate) {
+        el.textContent = 'Toca un plato para moverlo o girarlo.';
+      } else {
+        const orient = plate.rotated ? 'Horizontal' : 'Vertical';
+        el.innerHTML = `Seleccionado: <strong>Plato ${plate.w}" x ${plate.l}"</strong> | Posición: <strong>${orient}</strong> (Total puestos: ${state.placedPlates.length})`;
+      }
+    }
+
+    // --- CÁLCULO DE VIGAS Y PERNOS ---
+    function updateBeamsCalculation() {
+      const pxIn = BASE_PX_PER_INCH * state.zoom;
+      const spanEl = document.getElementById('totalPlatenSpan');
+      const countEl = document.getElementById('beamCountResult');
+      const boltEl = document.getElementById('boltClearanceResult');
+      const warnEl = document.getElementById('beamWarning');
+      const recEl = document.getElementById('beamRecText');
+
+      if (state.placedPlates.length === 0) {
+        spanEl.textContent = '0"';
+        countEl.textContent = '0 juegos (0 vigas)';
+        boltEl.textContent = '-';
+        warnEl.textContent = '';
+        recEl.textContent = '';
+        return { beamPositionsX: [] };
+      }
+
+      let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+      state.placedPlates.forEach(p => {
+        const { pw, ph } = getPlatePixelDims(p);
+        minX = Math.min(minX, p.x);
+        maxX = Math.max(maxX, p.x + pw);
+        minY = Math.min(minY, p.y);
+        maxY = Math.max(maxY, p.y + ph);
+      });
+
+      const totalSpanInches = (maxX - minX) / pxIn;
+      const maxPlateHeightInches = (maxY - minY) / pxIn;
+
+      spanEl.textContent = `${totalSpanInches.toFixed(1)}"`;
+
+      // Recomendación de viga según catálogo Almex (EA / EAX / EB / EC / E380)
+      const perfil = state.beltType === 'cable'
+        ? (maxPlateHeightInches >= 80 ? 'EB / EC (200 psi Cable)' : 'EAX / EB (200 psi Cable)')
+        : (maxPlateHeightInches >= 80 ? 'EAX (100 psi Lona)' : 'EA (100 psi Lona)');
+      const largoSugerido = Math.ceil(maxPlateHeightInches + 12);
+      recEl.innerHTML = `Sugerencia Almex: viga tipo <strong>${perfil}</strong> con largo mín. de <strong>${largoSugerido}"</strong> para pernos.`;
+
+      const usableLength = totalSpanInches - (state.beamCornerGap * 2);
+      let beamSets = 0;
+      let beamPositionsX = [];
+
+      if (usableLength >= state.beamWidth) {
+        const step = state.beamWidth + state.beamSpacing;
+        beamSets = Math.floor((usableLength + state.beamSpacing) / step);
+        if (beamSets < 2 && usableLength >= state.beamWidth * 2) beamSets = 2;
+
+        if (beamSets === 1) {
+          beamPositionsX.push(minX + ((totalSpanInches - state.beamWidth) / 2) * pxIn);
+        } else {
+          const startX = minX + state.beamCornerGap * pxIn;
+          const endX = maxX - (state.beamCornerGap + state.beamWidth) * pxIn;
+          const actualGap = (endX - startX) / (beamSets - 1);
+          for (let i = 0; i < beamSets; i++) {
+            beamPositionsX.push(startX + i * actualGap);
+          }
+        }
+      }
+
+      countEl.textContent = `${beamSets} juegos (${beamSets * 2} vigas)`;
+
+      const overhangPerSide = (state.beamLength - maxPlateHeightInches) / 2;
+      if (overhangPerSide >= 3) {
+        boltEl.textContent = `${overhangPerSide.toFixed(1)}" por lado (Óptimo p/ pernos)`;
+        boltEl.style.color = '#10b981';
+        warnEl.textContent = '';
+      } else if (overhangPerSide > 0) {
+        boltEl.textContent = `${overhangPerSide.toFixed(1)}" por lado (Ajustado)`;
+        boltEl.style.color = '#f59e0b';
+        warnEl.textContent = 'Aviso: Poco margen en extremos de viga para tuercas/pernos.';
+      } else {
+        boltEl.textContent = `Falta largo (${overhangPerSide.toFixed(1)}")`;
+        boltEl.style.color = '#ef4444';
+        warnEl.textContent = '¡Alerta! La viga es más corta que el plato; no entran los pernos por fuera.';
+      }
+
+      return { beamPositionsX, minY, maxY };
+    }
+
+    // --- DIBUJO EN CANVAS ---
+    function draw() {
+      const pxIn = BASE_PX_PER_INCH * state.zoom;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      const gridStep = 2 * pxIn;
+      ctx.strokeStyle = '#1e293b';
+      ctx.lineWidth = 1;
+      for (let x = 0; x < canvas.width; x += gridStep) {
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, canvas.height);
+        ctx.stroke();
+      }
+      for (let y = 0; y < canvas.height; y += gridStep) {
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(canvas.width, y);
+        ctx.stroke();
+      }
+
+      const beltH = state.beltWidth * pxIn;
+      const beltY = (canvas.height - beltH) / 2;
+
+      ctx.fillStyle = '#1f2937';
+      ctx.fillRect(0, beltY, canvas.width, beltH);
+
+      ctx.strokeStyle = '#64748b';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(0, beltY);
+      ctx.lineTo(canvas.width, beltY);
+      ctx.moveTo(0, beltY + beltH);
+      ctx.lineTo(canvas.width, beltY + beltH);
+      ctx.stroke();
+
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = `bold ${Math.max(10, Math.round(13 * state.zoom))}px sans-serif`;
+      ctx.fillText(`Faja: ${state.beltWidth}"`, 16, beltY + beltH / 2 + 5);
+
+      const rad = (state.spliceAngle * Math.PI) / 180;
+      const skewOffset = Math.tan(rad) * beltH;
+      const spliceW = state.spliceLength * pxIn;
+      const spliceStartX = Math.max(120, canvas.width * 0.25);
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(spliceStartX + skewOffset, beltY);
+      ctx.lineTo(spliceStartX + spliceW + skewOffset, beltY);
+      ctx.lineTo(spliceStartX + spliceW, beltY + beltH);
+      ctx.lineTo(spliceStartX, beltY + beltH);
+      ctx.closePath();
+
+      ctx.fillStyle = 'rgba(245, 158, 11, 0.16)';
+      ctx.fill();
+      ctx.strokeStyle = '#f59e0b';
+      ctx.setLineDash([6, 4]);
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.fillStyle = '#fbbf24';
+      ctx.font = `${Math.max(10, Math.round(12 * state.zoom))}px sans-serif`;
+      ctx.fillText(`Empalme: ${state.spliceLength}" | Ángulo: ${state.spliceAngle}°`, spliceStartX + skewOffset, beltY - 10);
+
+      state.placedPlates.forEach((plate, index) => {
+        const { pw, ph } = getPlatePixelDims(plate);
+        const isSelected = plate.id === state.selectedPlateId;
+        const plateSkew = Math.tan(rad) * ph;
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(plate.x + plateSkew, plate.y);
+        ctx.lineTo(plate.x + pw + plateSkew, plate.y);
+        ctx.lineTo(plate.x + pw, plate.y + ph);
+        ctx.lineTo(plate.x, plate.y + ph);
+        ctx.closePath();
+
+        ctx.fillStyle = isSelected ? 'rgba(56, 189, 248, 0.42)' : 'rgba(239, 68, 68, 0.35)';
+        ctx.fill();
+
+        ctx.lineWidth = isSelected ? 2.5 : 1.5;
+        ctx.strokeStyle = isSelected ? '#38bdf8' : '#f87171';
+        ctx.stroke();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = `bold ${Math.max(9, Math.round(11 * state.zoom))}px sans-serif`;
+        const centerX = plate.x + pw / 2 + plateSkew / 2;
+        const centerY = plate.y + ph / 2;
+        ctx.textAlign = 'center';
+        ctx.fillText(`P${index + 1}: ${plate.w}"x${plate.l}"`, centerX, centerY);
+        ctx.restore();
+      });
+
+      if (state.showBeams && state.placedPlates.length > 0) {
+        const beamData = updateBeamsCalculation();
+        const beamW_px = state.beamWidth * pxIn;
+        const beamH_px = state.beamLength * pxIn;
+        const beamY = (canvas.height - beamH_px) / 2;
+        const beamSkew = Math.tan(rad) * beamH_px;
+
+        beamData.beamPositionsX.forEach((bx) => {
+          ctx.save();
+          ctx.beginPath();
+          ctx.moveTo(bx + beamSkew, beamY);
+          ctx.lineTo(bx + beamW_px + beamSkew, beamY);
+          ctx.lineTo(bx + beamW_px, beamY + beamH_px);
+          ctx.lineTo(bx, beamY + beamH_px);
+          ctx.closePath();
+
+          ctx.fillStyle = 'rgba(16, 185, 129, 0.35)';
+          ctx.fill();
+          ctx.strokeStyle = '#10b981';
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+
+          ctx.fillStyle = '#fef08a';
+          ctx.beginPath();
+          ctx.arc(bx + beamSkew + beamW_px / 2, beamY + 10 * state.zoom, 3.5 * state.zoom, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.beginPath();
+          ctx.arc(bx + beamW_px / 2, beamY + beamH_px - 10 * state.zoom, 3.5 * state.zoom, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.restore();
+        });
+      }
+    }
+
+    function getCanvasCoords(evt) {
+      const rect = canvas.getBoundingClientRect();
+      const scaleX = canvas.width / rect.width;
+      const scaleY = canvas.height / rect.height;
+      return {
+        x: (evt.clientX - rect.left) * scaleX,
+        y: (evt.clientY - rect.top) * scaleY
+      };
+    }
+
+    function onPointerDown(evt) {
+      const pos = getCanvasCoords(evt);
+      const rad = (state.spliceAngle * Math.PI) / 180;
+
+      for (let i = state.placedPlates.length - 1; i >= 0; i--) {
+        const p = state.placedPlates[i];
+        const { pw, ph } = getPlatePixelDims(p);
+        const skew = Math.tan(rad) * (p.y + ph - pos.y);
+
+        if (
+          pos.y >= p.y &&
+          pos.y <= p.y + ph &&
+          pos.x >= p.x + skew &&
+          pos.x <= p.x + pw + skew
+        ) {
+          state.selectedPlateId = p.id;
+          isDragging = true;
+          dragOffsetX = pos.x - p.x;
+          dragOffsetY = pos.y - p.y;
+          updateSelectionUI();
+          draw();
+          return;
+        }
+      }
+
+      state.selectedPlateId = null;
+      updateSelectionUI();
+      draw();
+    }
+
+    function onPointerMove(evt) {
+      if (!isDragging || !state.selectedPlateId) return;
+      const pxIn = BASE_PX_PER_INCH * state.zoom;
+      const pos = getCanvasCoords(evt);
+      const plate = state.placedPlates.find(p => p.id === state.selectedPlateId);
+      if (!plate) return;
+
+      const rawX = pos.x - dragOffsetX;
+      const rawY = pos.y - dragOffsetY;
+      plate.x = Math.round(rawX / pxIn) * pxIn;
+      plate.y = Math.round(rawY / pxIn) * pxIn;
+
+      updateBeamsCalculation();
+      draw();
+    }
+
+    function onPointerUp() {
+      isDragging = false;
+    }
+
+    init();
+  </script>
+</body>
+</html>
